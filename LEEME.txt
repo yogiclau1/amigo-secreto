@@ -1,0 +1,12 @@
+AMIGO SECRETO BY FLORECE - para Vercel + Supabase
+
+Qué hay aquí:
+- index.html ........ página de ventas (lo que se ve al entrar)
+- app/index.html .... la app del Amigo Secreto (se abre en /app)
+- api/amigo.js ...... el "cerebro" que guarda todo en Supabase
+- supabase.sql ...... crea la tabla en Supabase (se pega una sola vez)
+- package.json ...... lo necesita Vercel, no lo toques
+
+Las 2 claves que van en Vercel (Settings > Environment Variables):
+- SUPABASE_URL
+- SUPABASE_SECRET_KEY   (empieza con sb_secret_ ... ¡secreta! nunca la compartas)
