@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c8102e">
+<title>Amigo Secreto · Florece</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE alegre y familiar · IDEA un sobre de regalo por persona · PICTURE ruleta y fichas
+   COLOUR rojo navidad, verde pino, dorado · TYPE Fredoka + Nunito · LAYOUT una columna para celular */
+:root{color-scheme:light dark;--bg:light-dark(#fff8f2,#17100f);--card:light-dark(#fff,#241a18);--ink:light-dark(#2a1512,#fbeee6);--soft:light-dark(#7a5b55,#c9aea6);--red:#c8102e;--pine:light-dark(#0f5a3c,#3fae7c);--gold:#e8b43a;--line:light-dark(#f0dcd2,#3a2a26);--tint:light-dark(#fdeee6,#2e211e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:0;padding:10px 18px;font-weight:800}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--red);color:#fff;padding:22px 0 58px;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;top:0;bottom:0;right:16%;width:24px;background:var(--gold)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:20px;height:20px;background:var(--gold)}
+.top .wrap{position:relative;z-index:1}
+.top h1{font-size:clamp(30px,7vw,46px)}
+.hchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hchips span{background:rgba(255,255,255,.18);border-radius:99px;padding:4px 11px;font-size:14px;font-weight:700}
+.hchips span.big{background:#fff;color:var(--red)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,4vw,26px);margin:0 0 16px;box-shadow:0 8px 26px rgba(120,20,20,.10)}
+main>.card:first-child{margin-top:-38px;position:relative}
+.card h2{font-size:24px;margin-bottom:6px}
+.card h3{font-size:19px;margin:18px 0 8px}
+.muted{color:var(--soft);font-size:15px;margin:0 0 12px}
+label{display:block;font-size:14px;font-weight:800;color:var(--soft);margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg)}
+textarea{min-height:84px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.red{background:var(--red);color:#fff}.pine{background:var(--pine);color:#fff}.gold{background:var(--gold);color:#2a1512}
+.ghost{background:transparent;border:2px solid var(--line)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.full{width:100%}
+.link{background:none;color:var(--soft);text-decoration:underline;font-weight:700;padding:6px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;transition:transform .3s,opacity .3s;z-index:20;max-width:92vw;text-align:center;opacity:0;pointer-events:none}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+.err{color:var(--red);font-weight:800;margin:10px 0 0;font-size:15px}
+
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.pp{background:var(--tint);border-radius:16px;padding:12px 6px;text-align:center}
+.pp .e{font-size:34px;line-height:1}
+.pp .n{font-weight:800;font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+.pp .s{font-size:12px;color:var(--soft)}
+.pp.ok .s{color:var(--pine);font-weight:800}
+
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:-38px 0 14px;position:relative;padding-bottom:2px}
+.tabs button{flex:none;background:var(--card);border:2px solid var(--line);font-size:15px;padding:8px 14px}
+.tabs button.on{background:var(--gold);border-color:var(--gold);color:#2a1512}
+
+.emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+.emos button{font-size:26px;padding:4px;background:var(--tint);min-height:48px}
+.emos button.on{background:var(--gold);box-shadow:0 0 0 3px var(--red) inset}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--tint);font-weight:700;padding:8px 14px;border-radius:99px;min-height:40px}
+.chips button.on{background:var(--pine);color:#fff}
+.q{margin-top:14px}.q b{display:block;margin-bottom:6px;font-size:15px}
+
+.wheelBox{position:relative;width:min(320px,86vw);aspect-ratio:1;margin:10px auto 18px}
+.wheel{position:absolute;inset:0;border-radius:50%;border:8px solid var(--gold);transition:transform 4.5s cubic-bezier(.12,.7,.1,1);box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.wheel .lb{position:absolute;left:50%;top:50%;width:46%;margin-top:-.7em;transform-origin:0 50%;color:#fff;font-weight:800;font-size:12px;padding-left:22%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.pin{position:absolute;left:50%;top:-14px;margin-left:-16px;width:32px;height:40px;background:var(--red);clip-path:polygon(0 0,100% 0,50% 100%);z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.hub{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--card);border:5px solid var(--gold);display:grid;place-items:center;font-size:24px;z-index:2}
+
+.gift{background:linear-gradient(var(--tint),var(--tint)) padding-box;border:3px dashed var(--gold);border-radius:20px;padding:18px;margin-top:8px}
+.gift .who{display:flex;gap:12px;align-items:center}
+.gift .who .e{font-size:48px;line-height:1}
+.gift .who h3{margin:0;font-size:26px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin-top:12px;font-size:15px}
+.kv dt{color:var(--soft);font-weight:800}.kv dd{margin:0;overflow-wrap:anywhere}
+.wish{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.wish li{background:var(--card);border-radius:12px;padding:10px 12px;font-weight:700;overflow-wrap:anywhere}
+.wish li::before{content:"🎁 "}
+
+.hint{background:var(--tint);border-radius:16px 16px 16px 4px;padding:12px 14px;margin-top:8px;overflow-wrap:anywhere}
+.hint small{display:block;color:var(--soft);font-size:13px;margin-bottom:2px}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ideas button{background:var(--tint);font-size:14px;min-height:36px;padding:6px 12px;font-weight:700}
+
+.plist{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.plist li{background:var(--tint);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.plist .nm{font-weight:800;overflow-wrap:anywhere}
+.plist .meta{font-size:13px;color:var(--soft)}
+.plist .acts{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.plist .acts button{min-height:38px;padding:6px 12px;font-size:14px}
+.plist select{min-height:38px;font-size:14px;padding:4px 8px;flex:1 1 160px;width:auto}
+.add{display:flex;gap:8px}.add input{flex:1}
+.prog{height:12px;background:var(--tint);border-radius:99px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:var(--pine);border-radius:99px}
+.chain{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.chain li{background:var(--tint);border-radius:12px;padding:10px 12px;font-weight:700;overflow-wrap:anywhere}
+.chain li span{color:var(--soft);font-weight:600;font-size:14px}
+.big{font-size:44px;text-align:center;margin:6px 0}
+/* ---- Fiesta: más color y movimiento ---- */
+body{background:var(--bg) radial-gradient(circle at 20px 20px,light-dark(#ffe3d6,#2a1c19) 3px,transparent 4px) 0 0/40px 40px}
+.top{background:repeating-linear-gradient(135deg,#c8102e 0 26px,#e0283f 26px 52px)}
+.top h1{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-30px;font-style:normal;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+main,.toast{position:relative;z-index:1}
+.card{border:0;border-top:7px solid var(--c,var(--red));box-shadow:0 10px 0 -4px light-dark(#f3d9cc,#120c0b),0 14px 30px rgba(120,20,20,.12)}
+main>.card:nth-of-type(4n+2){--c:var(--pine)}main>.card:nth-of-type(4n+3){--c:var(--gold)}main>.card:nth-of-type(4n+4){--c:#7a2e8f}
+.card h2{background:linear-gradient(90deg,var(--red),#e0577a 40%,#7a2e8f);-webkit-background-clip:text;background-clip:text;color:transparent}
+button:not(.link):not(:disabled){box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s,box-shadow .08s}
+button:not(.link):not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.red{background:linear-gradient(180deg,#e0283f,#c8102e)}.pine{background:linear-gradient(180deg,#1b7a52,#0f5a3c)}.gold{background:linear-gradient(180deg,#f6c95a,#e8b43a)}
+.pp{--h:0;background:hsl(var(--h) 85% 92%);color:#2a1512;border:3px solid hsl(var(--h) 70% 80%);transition:transform .2s}
+:root[data-theme=dark] .pp{background:hsl(var(--h) 35% 22%);color:#fbeee6;border-color:hsl(var(--h) 40% 32%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pp{background:hsl(var(--h) 35% 22%);color:#fbeee6;border-color:hsl(var(--h) 40% 32%)}}
+.pp .s{color:inherit;opacity:.75}
+.pp:hover,.pp:active{transform:rotate(-3deg) scale(1.05)}
+.pp .e{display:inline-block;animation:bob 2.4s ease-in-out infinite;animation-delay:calc(var(--h)*-7ms)}
+@keyframes bob{50%{transform:translateY(-5px) rotate(6deg)}}
+.tabs button:nth-child(1){border-color:#e0577a}.tabs button:nth-child(2){border-color:var(--gold)}.tabs button:nth-child(3){border-color:#1d6fa5}.tabs button:nth-child(4){border-color:#2f8f6a}
+.tabs button.on:nth-child(1){background:#e0577a;color:#fff}.tabs button.on:nth-child(3){background:#1d6fa5;color:#fff}.tabs button.on:nth-child(4){background:#2f8f6a;color:#fff}
+.emos button.on{transform:scale(1.12) rotate(-6deg)}
+.chips button.on{background:linear-gradient(90deg,#e0577a,#7a2e8f)}
+.prog{height:16px}.prog i{background:repeating-linear-gradient(135deg,#2f8f6a 0 10px,#3fae7c 10px 20px);animation:slide 1s linear infinite}
+@keyframes slide{to{background-position:28px 0}}
+.gift{background:light-dark(#fff7e0,#2e2618);border:4px dashed var(--gold);animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.wish li{background:hsl(calc(var(--i)*70) 80% 92%);color:#2a1512}
+.hint{background:linear-gradient(135deg,light-dark(#e8f1ff,#1c2433),light-dark(#f6e8ff,#2a1f33))}
+.gl:nth-child(4n+2){background:var(--pine)}.gl:nth-child(4n+3){background:#7a2e8f}.gl:nth-child(4n+4){background:#1d6fa5}
+.gl{box-shadow:0 5px 0 rgba(0,0,0,.2);transition:transform .15s}.gl:hover{transform:translateY(-2px) rotate(-1deg)}
+.wheel{border-width:10px;box-shadow:0 0 0 6px #fff,0 0 0 9px var(--red),0 12px 30px rgba(0,0,0,.25)}
+.hub{animation:bob 2s ease-in-out infinite}
+.hp{position:absolute;left:-9999px;width:1px;height:1px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin-top:8px}
+.feat{background:hsl(var(--h) 85% 93%);color:#2a1512;border-radius:18px;padding:14px;border:3px solid hsl(var(--h) 70% 82%)}
+.feat .e{font-size:32px;display:inline-block;animation:bob 2.4s ease-in-out infinite}.feat b{display:block;font-family:Fredoka;font-size:17px;margin:4px 0 2px}.feat span{font-size:14px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px}
+.plan{text-align:center;border-radius:18px;padding:14px 8px;background:hsl(var(--h) 80% 94%);color:#2a1512;border:3px solid hsl(var(--h) 65% 80%)}
+.plan b{font-family:Fredoka;font-size:17px}.plan .pr{font-family:Fredoka;font-size:28px;font-weight:700;color:var(--red)}.plan span{font-size:13px}
+.qrrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.qr{width:120px;height:120px;object-fit:contain;border-radius:12px;background:#fff;border:2px solid var(--line)}.qr.none{display:grid;place-items:center;color:var(--soft);font-size:14px}
+.planbox{background:light-dark(#eef8f2,#16261e);border:3px solid var(--pine);border-radius:18px;padding:14px;margin-bottom:6px}
+.pay{text-align:center}.pay .qr{width:200px;height:200px;margin:8px auto;display:block}.pay .amt{font-family:Fredoka;font-size:34px;color:var(--red)}
+.pick{display:grid;gap:8px}.pick button{text-align:left;background:var(--tint);border:3px solid transparent;display:flex;justify-content:space-between;gap:10px}.pick button.on{border-color:var(--pine);background:light-dark(#eef8f2,#16261e)}
+.wa{display:inline-block;background:#25d366;color:#fff;font-weight:800;text-decoration:none;padding:12px 18px;border-radius:99px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.conf{position:fixed;top:-12px;width:10px;height:14px;z-index:30;pointer-events:none;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(105vh) rotate(720deg)}}
+.foot{position:relative;z-index:1;text-align:center;color:var(--soft);font-size:14px;margin:0 auto 30px;padding:0 16px;max-width:680px}
+.foot .brand{font-family:Fredoka;font-size:18px;color:var(--ink);margin-bottom:2px}.foot .brand b{background:linear-gradient(90deg,#e0577a,#7a2e8f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.foot .wa{display:inline-block;margin-top:10px;background:#25d366;color:#fff;font-weight:800;text-decoration:none;padding:10px 16px;border-radius:99px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+
+.glist{display:grid;gap:8px}
+.gl{display:block;background:var(--red);color:#fff;text-decoration:none;font-family:Fredoka;font-size:20px;padding:14px 16px;border-radius:16px;overflow-wrap:anywhere}
+.btnl{display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;border-radius:14px;font-weight:800;text-decoration:none;color:#2a1512;font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1 id="hName">Amigo Secreto 🎁</h1>
+  <div class="hchips" id="hInfo"></div>
+</div></header>
+<main class="wrap" id="app"><section class="card"><h2>Cargando…</h2><p class="muted">Un momentito 🎄</p></section></main>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<footer class="foot" id="foot"><div class="brand">🌸 Amigo Secreto by <b>Florece</b></div>
+<div>¿Quieres uno para tu familia, promo o empresa?</div>
+<a class="wa" href="https://wa.me/51963760207?text=Hola%20Florece%2C%20quiero%20un%20Amigo%20Secreto%20para%20mi%20grupo%20%F0%9F%8E%81">💬 Escríbenos al WhatsApp 963 760 207</a></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const API='/api/amigo';
+const $=id=>document.getElementById(id);
+const app=$('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EMO=['🎁','🎄','⛄','🦌','🎅','🤶','⭐','🍪','☕','🐱','🐶','🦄','🌸','⚽','🎸','📚','💃','🍫','🌮','🐧','🌈','😎','🤓','👑'];
+const COLS=['#c8102e','#0f5a3c','#d9932b','#7a2e8f','#1d6fa5','#b8452a','#2f8f6a','#e0577a'];
+const FUN=[
+  ['dulce','¿Dulce o salado?',['Dulce 🍫','Salado 🥨','¡Los dos!']],
+  ['bebida','¿Café o té?',['Café ☕','Té 🍵','Chocolate 🫖']],
+  ['lugar','¿Playa o sierra?',['Playa 🏖️','Sierra ⛰️','Mi casa 🛋️']],
+  ['estilo','Mi estilo es…',['Práctico','Coqueto 💅','Hogareño','Tecnológico','Deportista','Creativo']]
+];
+const IDEAS=['Pista: tu regalo es de color…','Pista: tu regalo empieza con la letra…','Te conozco más de lo que crees 😏','Te vi hoy y no sospechaste nada 🕵️','Tu regalo cabe en una mano ✋'];
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const PH={inscripcion:'Llenando fichas',sorteado:'¡Ya se sorteó!',adivinanza:'¡Hora de adivinar!',revelado:'¡Revelado!'};
+
+const G=(new URLSearchParams(location.search).get('g')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
+const K=k=>'as_'+k+'_'+G;
+let ST=null,ME=null,ADM=null,MS=null,MADM=null,sess=LS.get(K('sess')),pin=LS.get(K('pin'))||LS.get('as_mpin'),mpin=LS.get('as_mpin'),view='home',tab='ficha',draft=null,spun=LS.get(K('spun'))||false,filt='';
+
+async function api(a,body={},noG){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a,...(noG?{}:{g:G}),...body})});
+  const j=await r.json();
+  if(j.error)throw new Error(j.error);
+  return j;
+}
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+const fmtD=d=>{if(!d)return'';const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'})};
+const daysTo=d=>{if(!d)return null;const[y,m,dd]=d.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,dd)-t)/864e5)};
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(n=90){if(reduce)return;const C=['#c8102e','#e8b43a','#2f8f6a','#1d6fa5','#7a2e8f','#e0577a','#ff9f1c'];
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=C[i%C.length];
+    d.style.animationDuration=(1.8+Math.random()*1.8)+'s';d.style.animationDelay=Math.random()*.5+'s';if(i%3===0)d.style.borderRadius='50%';
+    document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}}
+if(!reduce)$('snow').innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${(i*5.7+Math.random()*4)%100}%;font-size:${12+Math.random()*16}px;animation-duration:${9+Math.random()*10}s;animation-delay:${-Math.random()*18}s">${['❄','✦','🎄','❄','⭐','❄'][i%6]}</i>`).join('');
+const hue=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;return h};
+const nameOf=id=>(ST.people.find(p=>p.id===id)||{}).name||'—';
+const emoOf=id=>(ST.people.find(p=>p.id===id)||{}).emoji||'🎁';
+const base=()=>location.href.split('#')[0].split('?')[0];
+const link=(g=G)=>base()+'?g='+encodeURIComponent(g);
+
+function header(){
+  const ev=ST.ev||{};
+  $('hName').textContent=(ev.name||'Amigo Secreto')+' 🎁';
+  document.title=(ev.name||'Amigo Secreto')+' · Florece';
+  const d=daysTo(ev.date);
+  const chips=[];
+  if(d!==null)chips.push(['big',d>1?`Faltan ${d} días`:d===1?'¡Es mañana!':d===0?'¡Es hoy! 🎉':'Ya pasó 🎄']);
+  if(ev.budget)chips.push(['','💰 '+ev.budget]);
+  if(ev.date)chips.push(['','📅 '+fmtD(ev.date)]);
+  if(ev.place)chips.push(['','📍 '+ev.place]);
+  chips.push(['','✨ '+PH[ST.phase]]);
+  $('hInfo').innerHTML=chips.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('');
+}
+
+async function load(){
+  try{
+    if(!G){MS=await api('mstate',{},1);if(mpin&&!MADM){try{MADM=await api('madm',{pin:mpin,op:'view'},1)}catch(e){mpin=null;LS.del('as_mpin')}}return vMaster()}
+    ST=await api('state');
+    if(sess&&!ME){try{ME=await api('login',sess)}catch(e){sess=null;LS.del(K('sess'))}}
+    if(pin&&!ADM){try{ADM=await api('adm',{pin,op:'view'})}catch(e){pin=null;LS.del(K('pin'))}}
+    if(ADM&&LS.get(K('new')))view='admin';
+    header();render();
+  }catch(e){
+    const gone=/no existe/.test(e.message);
+    app.innerHTML=`<section class="card"><h2>${gone?'Grupo no encontrado 🤔':'No pude conectarme 😕'}</h2><p class="muted">${esc(gone?e.message:'Revisa tu internet y vuelve a intentar.')}</p>${gone?`<a class="link" href="${esc(base())}">Ir al inicio</a>`:'<button class="red" id="retry">Reintentar</button>'}</section>`;
+    if($('retry'))$('retry').onclick=load;
+  }
+}
+async function refresh(){try{ST=await api('state');if(sess)ME=await api('login',sess);header()}catch(e){}}
+
+function render(){
+  if(view==='me'&&ME)return vMe();
+  if(view==='admin')return vAdmin();
+  vHome();
+}
+
+/* ---------- Inicio ---------- */
+function vHome(){
+  const done=ST.people.filter(p=>p.done).length;
+  let h='';
+  if(ME){
+    h+=`<section class="card"><h2>¡Hola, ${esc(ME.me.name)}! ${esc(ME.me.profile.emoji||'👋')}</h2><p class="muted">${ME.me.profile.done?'Tu ficha ya está lista.':'Todavía te falta llenar tu ficha de gustos.'}</p>
+    <button class="red full" id="goMe">Entrar a mi espacio</button>
+    <div class="bar" style="justify-content:center"><button class="link" id="out">No soy ${esc(ME.me.name)}</button></div></section>`;
+  }else{
+    h+=`<section class="card"><h2>Entra a tu espacio</h2><p class="muted">Elige tu nombre y escribe el código de 4 números que te mandó la organizadora.</p>
+    ${ST.people.length?`<label for="lw">¿Quién eres?</label><select id="lw"><option value="">Elige tu nombre…</option>${ST.people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
+    <label for="lc">Tu código secreto</label><input id="lc" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off">
+    <button class="red full" id="lgo" style="margin-top:14px">Entrar 🎁</button><p class="err" id="lerr"></p>`:`<p>La organizadora todavía no agrega participantes.</p>`}</section>`;
+  }
+  if(ST.phase==='revelado')h+=chainCard();
+  h+=`<section class="card"><h2>Los participantes</h2><p class="muted">${done} de ${ST.people.length} ya llenaron su ficha${ST.hints?` · ${ST.hints} ${ST.hints===1?'pista misteriosa enviada':'pistas misteriosas enviadas'} 🕵️`:''}</p>
+  <div class="prog"><i style="width:${ST.people.length?Math.round(done/ST.people.length*100):0}%"></i></div>
+  <div class="wall" style="margin-top:12px">${ST.people.map((p,i)=>`<div class="pp ${p.done?'ok':''}" style="--h:${(i*47+5)%360}"><div class="e">${esc(p.emoji)}</div><div class="n">${esc(p.name)}</div><div class="s">${p.done?'✓ Ficha lista':'Falta ficha'}</div></div>`).join('')}</div></section>
+  <div class="bar" style="justify-content:center;margin:0 0 30px"><button class="link" id="goAdm">🔑 Soy la organizadora</button></div>`;
+  app.innerHTML=h;
+  $('goAdm').onclick=()=>{view='admin';render();scrollTo(0,0)};
+  if(ME){$('goMe').onclick=()=>{view='me';render();scrollTo(0,0)};$('out').onclick=()=>{ME=null;sess=null;LS.del(K('sess'));LS.del(K('spun'));spun=false;render()}}
+  else if($('lgo')){$('lgo').onclick=async()=>{
+    const id=$('lw').value,code=$('lc').value.trim();$('lerr').textContent='';
+    if(!id){$('lerr').textContent='Elige tu nombre.';return}
+    try{ME=await api('login',{id,code});sess={id,code};LS.set(K('sess'),sess);spun=false;LS.del(K('spun'));view='me';tab='ficha';render();scrollTo(0,0)}catch(e){$('lerr').textContent=e.message}
+  }}
+}
+
+function chainCard(){
+  const pairs=ST.pairs||{},g=ST.guesses||{};
+  const ok=Object.keys(pairs).filter(giver=>g[pairs[giver]]===giver);
+  return `<section class="card"><h2>¡Se reveló todo! 🎉</h2><p class="muted">${ok.length} de ${Object.keys(pairs).length} adivinaron quién les regaló.</p>
+  <ul class="chain">${Object.keys(pairs).map(giver=>{const r=pairs[giver],hit=g[r]===giver;return `<li>${esc(emoOf(giver))} ${esc(nameOf(giver))} → ${esc(emoOf(r))} ${esc(nameOf(r))} <span>${g[r]?(hit?'· ¡'+esc(nameOf(r))+' adivinó! ✅':'· no adivinó'):''}</span></li>`}).join('')}</ul></section>`;
+}
+
+/* ---------- Mi espacio ---------- */
+function vMe(){
+  const T=[['ficha','📝 Mi ficha'],['amigo','🎁 Mi amigo secreto'],['pistas','🕵️ Pistas'+(ME.inbox.length?` (${ME.inbox.length})`:'')],['adivina','🤔 Adivina']];
+  app.innerHTML=`<div class="tabs" role="tablist">${T.map(([k,t])=>`<button role="tab" data-t="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div><div id="pane"></div>
+  <div class="bar" style="justify-content:center;margin:0 0 30px"><button class="link" id="home">← Volver al inicio</button></div>`;
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;vMe()});
+  $('home').onclick=()=>{view='home';render();scrollTo(0,0)};
+  ({ficha:pFicha,amigo:pAmigo,pistas:pPistas,adivina:pAdivina})[tab]();
+}
+
+function pFicha(){
+  const P=draft||{...ME.me.profile};draft=P;
+  const pane=$('pane');
+  pane.innerHTML=`<section class="card"><h2>Mi ficha de gustos</h2><p class="muted">Así tu amigo secreto sabrá qué regalarte. ¡Sé sincera(o)! 😉</p>
+  <label>Elige tu personaje</label><div class="emos" id="emos">${EMO.map(e=>`<button type="button" data-e="${e}" class="${(P.emoji||'🎁')===e?'on':''}" aria-label="${e}">${e}</button>`).join('')}</div>
+  <h3>Mis 3 opciones de regalo</h3><p class="muted">Pon cosas dentro del presupuesto${ST.ev.budget?' ('+esc(ST.ev.budget)+')':''}.</p>
+  <input id="w1" maxlength="120" placeholder="Opción 1: por ejemplo, una taza bonita" value="${esc(P.w1)}">
+  <input id="w2" maxlength="120" placeholder="Opción 2" value="${esc(P.w2)}" style="margin-top:8px">
+  <input id="w3" maxlength="120" placeholder="Opción 3" value="${esc(P.w3)}" style="margin-top:8px">
+  <h3>Mis tallas y colores</h3>
+  <div class="row"><div><label for="polo">Talla de polo</label><select id="polo">${['','XS','S','M','L','XL','XXL'].map(s=>`<option ${P.polo===s?'selected':''} value="${s}">${s||'Elige…'}</option>`).join('')}</select></div>
+  <div><label for="zapato">Talla de zapato</label><input id="zapato" maxlength="10" inputmode="numeric" value="${esc(P.zapato)}" placeholder="38"></div></div>
+  <label for="color">Mi color favorito</label><input id="color" maxlength="40" value="${esc(P.color)}" placeholder="Lila, verde…">
+  <label for="encanta">Me encanta…</label><textarea id="encanta" maxlength="200" placeholder="Las plantas, tejer, el chocolate…">${esc(P.encanta)}</textarea>
+  <label for="odia">Por favor, NO me regalen…</label><textarea id="odia" maxlength="200" placeholder="Perfumes, tazas (¡ya tengo 20!)…">${esc(P.odia)}</textarea>
+  <h3>Preguntas divertidas</h3>
+  ${FUN.map(([k,q,opts])=>`<div class="q"><b>${q}</b><div class="chips">${opts.map(o=>`<button type="button" data-k="${k}" data-v="${esc(o)}" class="${P[k]===o?'on':''}">${esc(o)}</button>`).join('')}</div></div>`).join('')}
+  <label for="frase">Una frase que me describe</label><input id="frase" maxlength="120" value="${esc(P.frase)}" placeholder="Feliz con un café y una buena serie">
+  <button class="pine full" id="save" style="margin-top:18px">Guardar mi ficha ✓</button><p class="err" id="ferr"></p></section>`;
+  const keep=()=>['w1','w2','w3','polo','zapato','color','encanta','odia','frase'].forEach(k=>P[k]=$(k).value);
+  pane.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{keep();P.emoji=b.dataset.e;pFicha()});
+  pane.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{keep();P[b.dataset.k]=P[b.dataset.k]===b.dataset.v?'':b.dataset.v;pFicha()});
+  $('save').onclick=async()=>{
+    keep();if(!P.emoji)P.emoji='🎁';
+    if(!P.w1&&!P.w2&&!P.w3){$('ferr').textContent='Escribe al menos una opción de regalo.';return}
+    $('save').disabled=true;
+    try{ME=await api('profile',{...sess,profile:P});draft=null;ST=await api('state');toast('¡Ficha guardada! 🎉');confetti(60);tab='amigo';vMe();scrollTo(0,0)}catch(e){$('ferr').textContent=e.message;$('save').disabled=false}
+  };
+}
+
+function giftCard(t){
+  const p=t.profile||{};
+  const kv=[['Talla polo',p.polo],['Zapato',p.zapato],['Color',p.color],['Le encanta',p.encanta],['NO le regales',p.odia],
+    ...FUN.map(([k,q])=>[q.replace(/[¿?…]/g,''),p[k]]),['Su frase',p.frase]].filter(x=>x[1]);
+  const w=[p.w1,p.w2,p.w3].filter(Boolean);
+  return `<div class="gift"><div class="who"><div class="e">${esc(p.emoji||'🎁')}</div><div><h3>${esc(t.name)}</h3><span class="muted">${p.done?'Ya llenó su ficha':'Aún no llena su ficha. ¡Vuelve más tarde!'}</span></div></div>
+  ${w.length?`<b style="display:block;margin-top:14px">Sus opciones de regalo</b><ul class="wish">${w.map((x,i)=>`<li style="--i:${i}">${esc(x)}</li>`).join('')}</ul>`:''}
+  ${kv.length?`<dl class="kv">${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}</div>`;
+}
+
+function pAmigo(){
+  const pane=$('pane');
+  if(!ME.target){pane.innerHTML=`<section class="card"><div class="big">🎲</div><h2 style="text-align:center">Todavía no hay sorteo</h2><p class="muted" style="text-align:center">Cuando la organizadora sortee, aquí girarás la ruleta para descubrir a quién le regalas. Mientras, ¡llena bien tu ficha!</p></section>`;return}
+  let others=ST.people.filter(p=>p.id!==ME.me.id);
+  if(others.length>16){const k='as_wheel_'+G+'_'+ME.me.id;let keep=LS.get(k);
+    if(!Array.isArray(keep)||!keep.includes(ME.target.id)){const rest=others.filter(p=>p.id!==ME.target.id).sort(()=>Math.random()-.5).slice(0,15);keep=[...rest.map(p=>p.id),ME.target.id].sort(()=>Math.random()-.5);LS.set(k,keep)}
+    others=keep.map(id=>others.find(p=>p.id===id)).filter(Boolean);
+    if(!others.some(p=>p.id===ME.target.id))others.push(ST.people.find(p=>p.id===ME.target.id));}
+  const n=others.length,seg=360/n,ti=others.findIndex(p=>p.id===ME.target.id);
+  const grad=others.map((p,i)=>`${COLS[i%COLS.length]} ${i*seg}deg ${(i+1)*seg}deg`).join(',');
+  pane.innerHTML=`<section class="card"><h2>${spun?'Tu amigo secreto es…':'¡Gira la ruleta!'}</h2><p class="muted">${spun?'¡Shhh! No le cuentes a nadie 🤫':'Toca el botón y descubre a quién le vas a regalar. Que nadie esté mirando 🙈'}</p>
+  <div class="wheelBox"><div class="pin"></div><div class="wheel" id="wh" style="background:conic-gradient(${grad})">${others.map((p,i)=>`<div class="lb" style="transform:rotate(${(i+.5)*seg-90}deg)">${esc(p.name)}</div>`).join('')}</div><div class="hub">🎁</div></div>
+  <button class="red full" id="spin">${spun?'Girar otra vez por diversión 🔄':'¡Girar! 🎡'}</button>
+  <div id="res">${spun?giftCard(ME.target):''}</div></section>`;
+  const wh=$('wh');
+  if(spun)wh.style.transform=`rotate(${-(ti+.5)*seg}deg)`;
+  $('spin').onclick=()=>{
+    $('spin').disabled=true;$('res').innerHTML='';
+    wh.style.transition='none';wh.style.transform='rotate(0deg)';void wh.offsetWidth;wh.style.transition='';
+    wh.style.transform=`rotate(${360*7-(ti+.5)*seg+(Math.random()-.5)*seg*.6}deg)`;
+    setTimeout(()=>{spun=true;LS.set(K('spun'),true);$('res').innerHTML=`<p class="big">🎉</p>`+giftCard(ME.target);confetti(120);$('spin').disabled=false;$('spin').textContent='Girar otra vez por diversión 🔄';$('res').scrollIntoView({behavior:'smooth',block:'start'})},4700);
+  };
+}
+
+function pPistas(){
+  const pane=$('pane');
+  const ago=t=>{const s=Math.floor(Date.now()/1000-t);return s<3600?'hace '+Math.max(1,Math.floor(s/60))+' min':s<86400?'hace '+Math.floor(s/3600)+' h':'hace '+Math.floor(s/86400)+' días'};
+  const can=ME.target&&['sorteado','adivinanza'].includes(ST.phase);
+  pane.innerHTML=`<section class="card"><h2>Pistas misteriosas 🕵️</h2><p class="muted">Mándale pistas anónimas a tu amigo secreto. Nunca sabrá que fuiste tú… hasta el final.</p>
+  ${can?`<label for="ht">Pista para ${esc(ME.target.name)}</label><textarea id="ht" maxlength="200" placeholder="Escribe algo misterioso…"></textarea>
+  <div class="ideas">${IDEAS.map((t,i)=>`<button type="button" data-i="${i}">${esc(t)}</button>`).join('')}</div>
+  <button class="red full" id="hs" style="margin-top:12px">Enviar pista anónima 💌</button><p class="err" id="herr"></p>`:`<p>${ME.target?'Las pistas ya están cerradas.':'Podrás mandar pistas cuando se haga el sorteo.'}</p>`}
+  <h3>Pistas que recibiste (${ME.inbox.length})</h3>
+  ${ME.inbox.length?ME.inbox.slice().reverse().map(h=>`<div class="hint"><small>${h.from?esc(emoOf(h.from)+' '+nameOf(h.from)):'🎅 Tu amigo secreto'} · ${ago(h.t)}</small>${esc(h.text)}</div>`).join(''):'<p class="muted">Aún no te llegan pistas. ¡Paciencia! 👀</p>'}
+  ${ME.sent.length?`<h3>Pistas que mandaste (${ME.sent.length})</h3>`+ME.sent.slice().reverse().map(h=>`<div class="hint" style="border-radius:16px 16px 4px 16px"><small>Tú · ${ago(h.t)}</small>${esc(h.text)}</div>`).join(''):''}
+  <button class="ghost full" id="rf" style="margin-top:16px">🔄 Ver si llegaron pistas nuevas</button></section>`;
+  if(can){
+    pane.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{$('ht').value=IDEAS[b.dataset.i]+' ';$('ht').focus()});
+    $('hs').onclick=async()=>{const text=$('ht').value.trim();if(!text){$('herr').textContent='Escribe tu pista.';return}
+      $('hs').disabled=true;try{ME=await api('hint',{...sess,text});toast('¡Pista enviada en secreto! 🤫');confetti(30);vMe()}catch(e){$('herr').textContent=e.message;$('hs').disabled=false}};
+  }
+  $('rf').onclick=async()=>{await refresh();vMe();toast('Listo, actualizado')};
+}
+
+function pAdivina(){
+  const pane=$('pane');
+  let h=`<section class="card"><h2>¿Quién es tu amigo secreto? 🤔</h2>`;
+  if(ST.phase==='adivinanza'){
+    h+=`<p class="muted">Según las pistas, ¿quién crees que te va a regalar? Puedes cambiar tu respuesta hasta que se revele.</p>
+    <label for="gs">Creo que es…</label><select id="gs"><option value="">Elige…</option>${ST.people.filter(p=>p.id!==ME.me.id).map(p=>`<option value="${esc(p.id)}" ${ME.me.guess===p.id?'selected':''}>${esc(p.emoji+' '+p.name)}</option>`).join('')}</select>
+    <button class="gold full" id="gsv" style="margin-top:12px">Guardar mi respuesta</button><p class="err" id="gerr"></p>
+    ${ME.me.guess?`<p class="muted" style="margin-top:10px">Tu respuesta: <b>${esc(nameOf(ME.me.guess))}</b></p>`:''}`;
+  }else if(ST.phase==='revelado'){
+    const giver=Object.keys(ST.pairs||{}).find(g=>ST.pairs[g]===ME.me.id);
+    const hit=ME.me.guess===giver;
+    h+=`<div class="big">${hit?'🏆':'😮'}</div><p style="text-align:center;font-size:18px">Te regaló <b>${esc(emoOf(giver)+' '+nameOf(giver))}</b></p>
+    <p class="muted" style="text-align:center">${ME.me.guess?(hit?'¡Adivinaste! Eres toda una detective 🕵️':'Tú dijiste '+esc(nameOf(ME.me.guess))+'. ¡Casi!'):'No llegaste a adivinar.'}</p>`;
+  }else{
+    h+=`<div class="big">🔒</div><p class="muted" style="text-align:center">Esto se abre el día del intercambio. Mientras, ¡lee bien tus pistas!</p>`;
+  }
+  pane.innerHTML=h+'</section>';
+  if(ST.phase==='revelado'&&ME.me.guess&&Object.keys(ST.pairs||{}).find(g=>ST.pairs[g]===ME.me.id)===ME.me.guess)confetti(120);
+  if($('gsv'))$('gsv').onclick=async()=>{const guess=$('gs').value;if(!guess){$('gerr').textContent='Elige a alguien.';return}
+    try{ME=await api('guess',{...sess,guess});toast('¡Respuesta guardada!');pAdivina()}catch(e){$('gerr').textContent=e.message}};
+}
+
+/* ---------- Organizadora ---------- */
+function vMaster(){
+  const cfg=MS.cfg;
+  $('hName').textContent='Amigo Secreto 🎁';document.title='Amigo Secreto · Florece';
+  $('hInfo').innerHTML='<span class="big">by Florece 🌸</span><span>Fichas de gustos · Ruleta · Pistas secretas</span>';
+  if(!MS.setup){
+    app.innerHTML=`<section class="card"><h2>¡Bienvenida, Clau! 🔑</h2><p class="muted">Crea tu clave principal. Con ella ves los pagos, activas grupos y cambias precios.</p>
+    <label for="np">Tu clave (mínimo 4 letras o números)</label><input id="np" type="password" autocomplete="new-password">
+    <button class="red full" id="mk" style="margin-top:14px">Crear mi clave</button><p class="err" id="serr"></p></section>`;
+    $('mk').onclick=async()=>{const p=$('np').value;try{await api('msetpin',{pin:p},1);mpin=p;LS.set('as_mpin',p);MS=await api('mstate',{},1);MADM=await api('madm',{pin:p,op:'view'},1);view='admin';vMaster()}catch(e){$('serr').textContent=e.message}};
+    return;
+  }
+  if(view!=='admin')return vLanding(cfg);
+  if(!MADM){
+    app.innerHTML=`<section class="card"><h2>Panel de Florece 🔑</h2><label for="ap">Tu clave principal</label><input id="ap" type="password" autocomplete="current-password">
+    <button class="red full" id="ago" style="margin-top:14px">Entrar</button><p class="err" id="aerr"></p>
+    <div class="bar" style="justify-content:center"><button class="link" id="back">← Volver</button></div></section>`;
+    $('back').onclick=()=>{view='home';vMaster()};
+    $('ago').onclick=async()=>{const p=$('ap').value;try{MADM=await api('madm',{pin:p,op:'view'},1);mpin=p;LS.set('as_mpin',p);vMaster()}catch(e){$('aerr').textContent=e.message}};
+    return;
+  }
+  vBoss();
+}
+
+function vLanding(cfg){
+  const feats=[['📝','Cada uno llena su ficha','Tallas, colores, lo que le encanta y 3 opciones de regalo.'],['🎡','Ruleta sorpresa','Cada uno gira y descubre a su amigo secreto, a solas.'],['🕵️','Pistas anónimas','Se mandan mensajes misteriosos antes del día.'],['🤔','¿Quién fue?','El día del intercambio todos adivinan y se revela.']];
+  app.innerHTML=`<section class="card"><h2>Tu Amigo Secreto, ¡online y divertido!</h2><p class="muted">Para familias, amigas, promociones y empresas. Tú creas el grupo y la app hace todo lo demás.</p>
+  <div class="feats">${feats.map(([e,t,d],i)=>`<div class="feat" style="--h:${i*80+10}"><div class="e">${e}</div><b>${t}</b><span>${d}</span></div>`).join('')}</div>
+  <a class="gl" href="#crear" style="text-align:center;margin-top:16px">✨ Crear mi Amigo Secreto gratis</a></section>
+  <section class="card"><h2>Precios</h2><p class="muted">Empieza gratis con hasta ${cfg.free} personas. Cuando quieras más, amplías tu grupo.</p>
+  <div class="plans">${[{name:'Gratis',max:cfg.free,price:0},...cfg.plans].map((p,i)=>`<div class="plan" style="--h:${i*90+340}"><b>${esc(p.name)}</b><div class="pr">${p.price?'S/ '+esc(p.price):'Gratis'}</div><span>hasta ${esc(p.max)} personas</span></div>`).join('')}</div>
+  <p class="muted" style="margin-top:10px">Pago único por grupo, con Yape.</p></section>
+  <section class="card" id="crear"><h2>Crea tu grupo</h2><p class="muted">En 1 minuto. Luego agregas a tu gente y les mandas su invitación por WhatsApp.</p>
+  <label for="cn">Nombre de tu grupo</label><input id="cn" maxlength="60" placeholder="Navidad familia Pérez, Promo 2005…">
+  <label for="cp">Crea tu clave de organizador(a)</label><input id="cp" type="password" autocomplete="new-password" placeholder="Mínimo 4 letras o números">
+  <p class="muted" style="margin-top:6px">Con esta clave manejas tu grupo. ¡No la olvides!</p>
+  <input id="cw" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="red full" id="cc">Crear mi grupo 🎉</button><p class="err" id="cerr"></p></section>
+  <div class="bar" style="justify-content:center;margin:0 0 20px"><button class="link" id="goAdm">🔑</button></div>`;
+  $('goAdm').onclick=async()=>{if(mpin){try{MADM=await api('madm',{pin:mpin,op:'view'},1)}catch(e){MADM=null}}view='admin';vMaster();scrollTo(0,0)};
+  $('cc').onclick=async()=>{const name=$('cn').value.trim(),p=$('cp').value;$('cerr').textContent='';
+    $('cc').disabled=true;
+    try{const r=await api('create',{name,pin:p,web:$('cw').value},1);LS.set('as_pin_'+r.id,p);LS.set('as_new_'+r.id,1);confetti(80);setTimeout(()=>location.href=link(r.id),700)}
+    catch(e){$('cerr').textContent=e.message;$('cc').disabled=false}};
+}
+
+function vBoss(){
+  const L=MADM.groups,pend=MADM.pays.filter(x=>x.status==='pendiente'),cfg=MADM.cfg;
+  const when=t=>new Date(t*1000).toLocaleString('es-PE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  app.innerHTML=`<section class="card"><h2>Pagos por revisar (${pend.length})</h2><p class="muted">Revisa en tu Yape que llegó el pago con ese número de operación y toca "Activar".</p>
+  ${pend.length?`<ul class="plist">${pend.map(x=>`<li><div><div class="nm">💰 S/ ${esc(x.price)} · ${esc(x.gname)}</div><div class="meta">Plan ${esc(x.pname)} · Operación <b>${esc(x.op)}</b>${x.who?' · '+esc(x.who):''} · ${esc(when(x.t))}</div></div>
+  <div class="acts"><button class="pine" data-act="${x.k}">✓ Activar</button><button class="ghost" data-rej="${x.k}">Rechazar</button></div></li>`).join('')}</ul>`:'<p>No hay pagos pendientes. 🎉</p>'}
+  <button class="ghost full" id="rf" style="margin-top:12px">🔄 Actualizar</button></section>
+
+  <section class="card"><h2>Grupos (${L.length})</h2><p class="muted">${L.filter(g=>g.by==='cliente').length} creados por clientes.</p>
+  ${L.length>6?`<input id="gf" placeholder="Buscar grupo…" autocomplete="off">`:''}
+  <ul class="plist" id="gl">${L.map(g=>`<li data-n="${esc(g.name.toLowerCase())}"><div><div class="nm">${g.by==='cliente'?'👤':'⭐'} ${esc(g.name)}</div><div class="meta">${g.n}/${g.max} personas · ${esc(g.plan)} · ${esc(PH[g.phase]||'')} · ${esc(when(g.t))}</div></div>
+  <div class="acts"><a class="gold btnl" href="${esc(link(g.id))}">Abrir</a><button class="ghost" data-gl="${esc(g.id)}">📲 Link</button><button class="ghost" data-gd="${esc(g.id)}">✕</button></div></li>`).join('')}</ul></section>
+
+  <section class="card"><h2>Crear un grupo tuyo</h2><p class="muted">Sin límite de personas. Útil cuando lo organizas tú para un cliente.</p>
+  <label for="gn">Nombre del grupo</label><input id="gn" maxlength="60">
+  <label for="gp">Clave para el cliente (opcional)</label><input id="gp" type="password" autocomplete="new-password" placeholder="Vacío si solo lo manejas tú">
+  <button class="pine full" id="gc" style="margin-top:12px">Crear grupo</button><p class="err" id="gerr"></p></section>
+
+  <section class="card"><h2>Mis cobros y precios</h2>
+  <div class="row"><div><label for="cy">Tu número Yape</label><input id="cy" inputmode="numeric" value="${esc(cfg.yape)}"></div>
+  <div><label for="cwa">WhatsApp para avisos</label><input id="cwa" inputmode="numeric" value="${esc(cfg.wa)}"></div></div>
+  <label for="cyn">Nombre que sale en tu Yape</label><input id="cyn" maxlength="60" value="${esc(cfg.yname)}" placeholder="Claudia M.">
+  <label>Tu QR de Yape (foto o captura)</label>
+  <div class="qrrow">${cfg.qr?`<img src="${esc(cfg.qr)}" alt="QR Yape" class="qr">`:'<div class="qr none">Sin QR</div>'}<div><input id="cq" type="file" accept="image/*"><button class="ghost" id="cqx" style="margin-top:6px">Quitar QR</button></div></div>
+  <label for="cfr">Personas gratis por grupo</label><input id="cfr" type="number" min="3" max="50" value="${esc(cfg.free)}">
+  ${cfg.plans.map(p=>`<div class="row"><div><label for="pp_${p.id}">Plan ${esc(p.name)}: precio S/</label><input id="pp_${p.id}" type="number" min="0" step="0.5" value="${esc(p.price)}"></div><div><label for="pm_${p.id}">Hasta cuántas personas</label><input id="pm_${p.id}" type="number" min="3" max="200" value="${esc(p.max)}"></div></div>`).join('')}
+  <button class="pine full" id="csv" style="margin-top:14px">Guardar</button><p class="err" id="cerr"></p></section>
+  <div class="bar" style="justify-content:center;margin:0 0 20px"><button class="link" id="back">← Ver la página</button><button class="link" id="lo">Salir</button></div>`;
+  let qr=cfg.qr;
+  const reload=async()=>{MADM=await api('madm',{pin:mpin,op:'view'},1);MS=await api('mstate',{},1);vBoss()};
+  $('rf').onclick=()=>reload().then(()=>toast('Actualizado'));
+  $('back').onclick=()=>{view='home';vMaster();scrollTo(0,0)};
+  $('lo').onclick=()=>{MADM=null;mpin=null;LS.del('as_mpin');view='home';vMaster()};
+  app.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{try{MADM=await api('madm',{pin:mpin,op:'activate',k:+b.dataset.act},1);toast('¡Grupo activado! 🎉');confetti(60);vBoss()}catch(e){toast(e.message)}});
+  app.querySelectorAll('[data-rej]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}try{MADM=await api('madm',{pin:mpin,op:'reject',k:+b.dataset.rej},1);vBoss()}catch(e){toast(e.message)}});
+  if($('gf'))$('gf').oninput=()=>{const q=$('gf').value.toLowerCase();$('gl').querySelectorAll('li').forEach(li=>li.hidden=!!q&&!li.dataset.n.includes(q))};
+  $('gc').onclick=async()=>{const name=$('gn').value.trim();if(!name){$('gerr').textContent='Ponle un nombre.';return}
+    try{MADM=await api('madm',{pin:mpin,op:'create',name,gpin:$('gp').value},1);toast('¡Grupo creado!');vBoss()}catch(e){$('gerr').textContent=e.message}};
+  app.querySelectorAll('[data-gl]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(link(b.dataset.gl));b.textContent='✓'}catch(e){toast(link(b.dataset.gl))}});
+  app.querySelectorAll('[data-gd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Borrar?';return}
+    try{MADM=await api('madm',{pin:mpin,op:'del',id:b.dataset.gd},1);toast('Grupo borrado');vBoss()}catch(e){toast(e.message)}});
+  $('cq').onchange=()=>{const f=$('cq').files[0];if(!f)return;const img=new Image();img.onload=()=>{const s=Math.min(1,700/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);qr=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(img.src);toast('QR listo. Toca Guardar')};img.src=URL.createObjectURL(f)};
+  $('cqx').onclick=()=>{qr='';toast('Toca Guardar para quitarlo')};
+  $('csv').onclick=async()=>{const plans={};cfg.plans.forEach(p=>plans[p.id]={price:$('pp_'+p.id).value,max:$('pm_'+p.id).value});
+    try{MADM=await api('madm',{pin:mpin,op:'cfg',cfg:{yape:$('cy').value,wa:$('cwa').value,yname:$('cyn').value,free:$('cfr').value,qr,plans}},1);MS=await api('mstate',{},1);toast('Guardado ✓');vBoss()}catch(e){$('cerr').textContent=e.message}};
+}
+
+async function adm(op,extra={}){
+  try{ADM=await api('adm',{pin,op,...extra});ST=await api('state');header();vAdmin();return true}catch(e){toast(e.message);return false}
+}
+
+async function payFlow(){
+  const box=$('paybox');box.innerHTML='<p class="muted">Cargando planes…</p>';
+  let cfg;try{cfg=(await api('mstate',{},1)).cfg}catch(e){box.innerHTML='';return toast(e.message)}
+  const plans=cfg.plans.filter(p=>p.max>ADM.max);
+  if(!plans.length){box.innerHTML='<p>Ya tienes el plan más grande. 🎉</p>';return}
+  let sel=plans[0].id;
+  const draw=()=>{const p=plans.find(x=>x.id===sel);
+    box.innerHTML=`<h3>1. Elige tu plan</h3><div class="pick">${plans.map(x=>`<button type="button" data-pl="${esc(x.id)}" class="${x.id===sel?'on':''}"><span><b>${esc(x.name)}</b> · hasta ${esc(x.max)} personas</span><b>S/ ${esc(x.price)}</b></button>`).join('')}</div>
+    <h3>2. Paga con Yape</h3><div class="pay"><div class="amt">S/ ${esc(p.price)}</div>${cfg.qr?`<img class="qr" src="${esc(cfg.qr)}" alt="QR de Yape">`:''}
+    <p>Yapea al <b>${esc(cfg.yape)}</b>${cfg.yname?' ('+esc(cfg.yname)+')':''}</p></div>
+    <h3>3. Avísanos</h3><label for="pop">Número de operación de tu Yape</label><input id="pop" maxlength="30" inputmode="numeric" placeholder="Sale en la constancia del Yape">
+    <label for="pwho">Tu nombre</label><input id="pwho" maxlength="60">
+    <button class="pine full" id="psend" style="margin-top:12px">Ya pagué ✓</button><p class="err" id="perr"></p>`;
+    box.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{sel=b.dataset.pl;draw()});
+    $('psend').onclick=async()=>{const op=$('pop').value.trim(),who=$('pwho').value.trim();
+      try{await api('payreq',{gid:G,gpin:pin,plan:sel,op,who},1);
+        const msg=`Hola Florece 🌸 Acabo de yapear S/ ${p.price} para ampliar mi Amigo Secreto "${ADM.ev.name}" al plan ${p.name}. Operación: ${op}.${who?' Soy '+who+'.':''}`;
+        box.innerHTML=`<div class="pay"><div class="big">🙌</div><p><b>¡Gracias!</b> Tu pago está en revisión. En cuanto lo confirmemos, tu grupo se amplía solo.</p>
+        <p class="muted">Para que sea más rápido, avísanos por WhatsApp:</p><a class="wa" href="https://wa.me/51${esc(cfg.wa)}?text=${encodeURIComponent(msg)}">💬 Avisar por WhatsApp</a><p class="muted" style="margin-top:8px">WhatsApp: ${esc(cfg.wa)}</p></div>`;confetti(50)}
+      catch(e){$('perr').textContent=e.message}};
+  };
+  draw();box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function vAdmin(){
+  if(!ADM){
+    app.innerHTML=`<section class="card"><h2>Panel de quien organiza 🔑</h2><label for="ap">Tu clave del grupo</label><input id="ap" type="password" autocomplete="current-password">
+    <button class="red full" id="ago" style="margin-top:14px">Entrar</button><p class="err" id="aerr"></p>
+    <div class="bar" style="justify-content:center"><button class="link" id="back">← Volver</button></div></section>`;
+    $('back').onclick=()=>{view='home';render()};
+    $('ago').onclick=async()=>{const p=$('ap').value;try{ADM=await api('adm',{pin:p,op:'view'});pin=p;LS.set(K('pin'),p);vAdmin()}catch(e){$('aerr').textContent=e.message}};
+    return;
+  }
+  const ev=ADM.ev,P=ADM.people,ins=ADM.phase==='inscripcion';
+  const done=P.filter(p=>p.done).length;
+  const isNew=LS.get(K('new'));
+  const full=P.length>=ADM.max;
+  const planHTML=`<section class="card">${isNew?`<h2>¡Tu grupo está listo! 🎉</h2><p>Guarda este link: es la entrada de tu grupo. Con tu clave entras a este panel.</p>`:`<h2>Tu grupo</h2>`}
+  <div class="planbox"><b>Plan ${esc(ADM.plan||'')}</b> · ${P.length} de ${ADM.max} personas
+  <div class="prog"><i style="width:${Math.min(100,Math.round(P.length/Math.max(1,ADM.max)*100))}%"></i></div>
+  ${full&&ADM.client?'<p style="margin:6px 0 0">Llegaste al límite. Amplía tu grupo para sumar más gente.</p>':''}</div>
+  <div class="bar"><button class="gold" id="cpl">📎 Copiar link del grupo</button>${ADM.client?`<button class="red" id="upg">⭐ Ampliar mi grupo</button>`:''}${isNew?'<button class="ghost" id="okn">Entendido</button>':''}</div>
+  <div id="payst"></div><div id="paybox"></div></section>`;
+  app.innerHTML=planHTML+`<section class="card"><h2>Panel de la organizadora 🔑</h2><p class="muted">Aquí armas todo. Tú no puedes ver quién le toca a quién (¡así también juegas!).</p>
+  <label for="en">Nombre del intercambio</label><input id="en" maxlength="80" value="${esc(ev.name)}" placeholder="Navidad en familia 2026">
+  <div class="row"><div><label for="eb">Presupuesto</label><input id="eb" maxlength="30" value="${esc(ev.budget)}" placeholder="S/ 50"></div>
+  <div><label for="ed">Fecha</label><input id="ed" type="date" value="${esc(ev.date)}"></div></div>
+  <label for="epl">Lugar</label><input id="epl" maxlength="80" value="${esc(ev.place)}" placeholder="Casa de la abuela">
+  <button class="pine full" id="esv" style="margin-top:12px">Guardar datos</button></section>
+
+  <section class="card"><h2>Participantes (${P.length})</h2><p class="muted">${done} de ${P.length} llenaron su ficha. Copia la invitación de cada uno y pégala en su WhatsApp: lleva el link y su código.</p>
+  ${ins?`<form id="af"><label for="an">Agregar personas</label><textarea id="an" placeholder="Escribe un nombre, o pega varios (uno por línea):&#10;María&#10;José&#10;Lucía"></textarea><button class="pine full" style="margin-top:8px">Agregar</button></form>`:''}
+  ${P.length>8?`<label for="flt">Buscar</label><input id="flt" placeholder="Escribe un nombre…" value="${esc(filt)}" autocomplete="off">`:''}
+  <ul class="plist" id="pl">${P.map(p=>`<li data-n="${esc(p.name.toLowerCase())}"><div><div class="nm">${p.done?'✅':'⏳'} ${esc(p.name)}</div><div class="meta">Código: <b>${esc(p.code)}</b>${p.no?' · no le toca a '+esc((P.find(q=>q.id===p.no)||{}).name||''):''}${p.guessed?' · ya adivinó':''}</div></div>
+  <div class="acts"><button class="gold" data-copy="${esc(p.id)}">📲 Copiar invitación</button>
+  ${ins?`<select data-no="${esc(p.id)}" aria-label="No le toca a"><option value="${esc(p.no)}">${p.no?'No le toca a '+esc((P.find(q=>q.id===p.no)||{}).name||''):'No le toca a… (nadie)'}</option></select>
+  <button class="ghost" data-del="${esc(p.id)}" aria-label="Quitar ${esc(p.name)}">✕</button>`:''}</div></li>`).join('')}</ul>
+  ${P.length?'':'<p class="muted" style="margin-top:12px">Agrega a todos los participantes, tú incluida.</p>'}</section>
+
+  <section class="card"><h2>El juego</h2><p class="muted">Ahora: <b>${PH[ADM.phase]}</b>${ADM.hints?` · ${ADM.hints} pistas enviadas`:''}</p>
+  ${ins?`<p>Cuando todos estén agregados, sortea. Cada uno verá a su amigo secreto girando la ruleta.</p><button class="red full" id="dr">🎲 Hacer el sorteo</button>`:''}
+  ${ADM.phase==='sorteado'?`<p>El día del intercambio, abre las adivinanzas: cada uno dirá quién cree que le regaló.</p><button class="gold full" id="toG">🤔 Abrir las adivinanzas</button>`:''}
+  ${ADM.phase==='adivinanza'?`<p>Cuando todos hayan adivinado (${P.filter(p=>p.guessed).length} de ${P.length}), revela todo.</p><button class="red full" id="toR">🎉 Revelar quién era quién</button><button class="ghost full" id="toS" style="margin-top:8px">Cerrar adivinanzas</button>`:''}
+  ${ADM.phase==='revelado'?`<p>¡Listo! Todos ven el resultado en el inicio.</p><button class="ghost full" id="toG2">Volver a las adivinanzas</button>`:''}
+  ${!ins?`<button class="ghost full" id="un" style="margin-top:8px">↩️ Deshacer el sorteo (para agregar o quitar gente)</button>`:''}
+  <button class="ghost full" id="rs" style="margin-top:8px">🗑️ Empezar todo de cero</button></section>
+  <div class="bar" style="justify-content:center;margin:0 0 30px"><button class="link" id="back">← Volver al inicio</button><button class="link" id="lo">Salir del panel</button></div>`;
+
+  $('back').onclick=()=>{view='home';render();scrollTo(0,0)};
+  $('lo').onclick=()=>{ADM=null;pin=null;LS.del(K('pin'));view='home';render()};
+  $('cpl').onclick=async()=>{try{await navigator.clipboard.writeText(link());toast('Link copiado ✓')}catch(e){toast(link())}};
+  if($('okn'))$('okn').onclick=()=>{LS.del(K('new'));vAdmin()};
+  if($('upg'))$('upg').onclick=()=>payFlow();
+  if(ADM.client)api('paystatus',{gid:G},1).then(r=>{if(r.status==='pendiente'&&$('payst'))$('payst').innerHTML=`<p class="muted" style="margin-top:10px">⏳ Tu pago del plan ${esc(r.pname)} está en revisión. En cuanto lo confirmemos, tu grupo se amplía solo.</p>`}).catch(()=>{});
+  if(mpin){const b=document.createElement('a');b.className='link';b.href=base();b.textContent='🗂️ Todos mis grupos';$('lo').before(b)}
+  $('esv').onclick=()=>adm('ev',{ev:{name:$('en').value,budget:$('eb').value,date:$('ed').value,place:$('epl').value}}).then(ok=>ok&&toast('Datos guardados ✓'));
+  if($('af'))$('af').onsubmit=async e=>{e.preventDefault();const names=$('an').value.trim();if(!names)return;
+    if(await adm('add',{names})){toast((ADM.msg||'Listo')+' ✓');$('an').focus()}};
+  const applyF=()=>{const q=filt.trim().toLowerCase();$('pl').querySelectorAll('li').forEach(li=>li.hidden=!!q&&!li.dataset.n.includes(q))};
+  if($('flt')){$('flt').oninput=()=>{filt=$('flt').value;applyF()};applyF()}
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){adm('del',{id:b.dataset.del})}else{b.dataset.sure=1;b.textContent='¿Seguro?'}});
+  app.querySelectorAll('[data-no]').forEach(s=>{
+    const fill=()=>{if(s.dataset.f)return;s.dataset.f=1;const cur=s.value;const me=s.dataset.no;
+      s.innerHTML=`<option value="">No le toca a… (nadie)</option>`+P.filter(q=>q.id!==me).map(q=>`<option value="${esc(q.id)}">No le toca a ${esc(q.name)}</option>`).join('');s.value=cur};
+    s.addEventListener('pointerdown',fill);s.addEventListener('focus',fill);s.addEventListener('keydown',fill);
+    s.onchange=()=>adm('no',{id:s.dataset.no,no:s.value});
+  });
+  app.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+    const p=P.find(x=>x.id===b.dataset.copy);
+    const txt=`¡Hola ${p.name}! 🎁 Te invito al Amigo Secreto${ev.name?' "'+ev.name+'"':''}.\n\n👉 Entra aquí: ${link()}\n🔑 Tu código secreto es: *${p.code}*\n\nLlena tu ficha de gustos para que tu amigo secreto sepa qué regalarte 😉`+(ev.budget?`\n💰 Presupuesto: ${ev.budget}`:'')+(ev.date?`\n📅 ${fmtD(ev.date)}`:'');
+    try{await navigator.clipboard.writeText(txt);b.textContent='✓ Copiada';toast('Invitación copiada. Pégala en WhatsApp')}catch(e){toast('No se pudo copiar. El código de '+p.name+' es '+p.code)}
+  });
+  const twice=(id,fn,msg)=>{const b=$(id);if(!b)return;b.onclick=()=>{if(b.dataset.sure){fn()}else{b.dataset.sure=1;b.textContent=msg}}};
+  twice('dr',()=>adm('draw').then(ok=>{if(ok){toast('¡Sorteo hecho! 🎉');confetti(120)}}),'¿Ya están todos? Toca otra vez para sortear');
+  if($('toG'))$('toG').onclick=()=>adm('phase',{phase:'adivinanza'});
+  if($('toG2'))$('toG2').onclick=()=>adm('phase',{phase:'adivinanza'});
+  if($('toS'))$('toS').onclick=()=>adm('phase',{phase:'sorteado'});
+  twice('toR',()=>adm('phase',{phase:'revelado'}).then(ok=>ok&&confetti(150)),'¿Seguro? Toca otra vez para revelar');
+  twice('un',()=>adm('unsort'),'Se borrarán el sorteo y las pistas. Toca otra vez');
+  twice('rs',()=>adm('reset'),'Se borra TODO (participantes y fichas). Toca otra vez');
+}
+
+load();
+setInterval(()=>{const f=document.activeElement;if(view==='home'&&G&&ST&&!(f&&/INPUT|SELECT|TEXTAREA/.test(f.tagName)))refresh().then(()=>view==='home'&&render())},30000);
+}
+</script>
+</body>
+</html>
